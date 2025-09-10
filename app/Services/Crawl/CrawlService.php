@@ -133,10 +133,16 @@ class CrawlService
      */
     private function extractMainContent(string $html): string
     {
+        // Validate input
+        if (empty($html) || !is_string($html)) {
+            return '';
+        }
+        
         try {
+            // Initialize crawler with error handling
             $crawler = new Crawler($html);
             
-            // Remove unwanted elements
+            // Remove unwanted elements safely
             $unwantedSelectors = [
                 'script', 'style', 'nav', 'header', 'footer',
                 '.navigation', '.sidebar', '.menu', '.ads',
@@ -144,39 +150,70 @@ class CrawlService
             ];
             
             foreach ($unwantedSelectors as $selector) {
-                $crawler->filter($selector)->each(function (Crawler $node) {
-                    $domNode = $node->getNode(0);
-                    if ($domNode && $domNode->parentNode) {
-                        $domNode->parentNode->removeChild($domNode);
-                    }
-                });
+                try {
+                    $crawler->filter($selector)->each(function (Crawler $node) {
+                        try {
+                            $domNode = $node->getNode(0);
+                            if ($domNode && $domNode->parentNode) {
+                                $domNode->parentNode->removeChild($domNode);
+                            }
+                        } catch (\Exception $nodeException) {
+                            // Silently continue if node removal fails
+                        }
+                    });
+                } catch (\Exception $filterException) {
+                    // Continue if selector filtering fails
+                    continue;
+                }
             }
             
-            // Extract main content areas
+            // Extract main content areas with fallback handling
             $contentSelectors = [
                 'main', 'article', '.content', '#content',
                 '.main-content', '.post-content', '.entry-content'
             ];
             
             foreach ($contentSelectors as $selector) {
-                $mainContent = $crawler->filter($selector);
-                if ($mainContent->count() > 0) {
-                    return $this->cleanText($mainContent->text());
+                try {
+                    $mainContent = $crawler->filter($selector);
+                    if ($mainContent->count() > 0) {
+                        $extractedText = $mainContent->text();
+                        if (!empty($extractedText)) {
+                            return $this->cleanText($extractedText);
+                        }
+                    }
+                } catch (\Exception $contentException) {
+                    // Continue to next selector if this one fails
+                    continue;
                 }
             }
             
             // Fallback: extract body content
-            $body = $crawler->filter('body');
-            if ($body->count() > 0) {
-                return $this->cleanText($body->text());
+            try {
+                $body = $crawler->filter('body');
+                if ($body->count() > 0) {
+                    $bodyText = $body->text();
+                    if (!empty($bodyText)) {
+                        return $this->cleanText($bodyText);
+                    }
+                }
+            } catch (\Exception $bodyException) {
+                // Continue to ultimate fallback
             }
             
             // Ultimate fallback: strip all HTML tags
-            return $this->cleanText(strip_tags($html));
+            $strippedContent = strip_tags($html);
+            return $this->cleanText($strippedContent);
             
-        } catch (\Exception $e) {
-            // Fallback to simple tag stripping
-            return $this->cleanText(strip_tags($html));
+        } catch (\Exception $crawlerException) {
+            // Complete fallback to simple tag stripping if DOM parsing fails entirely
+            try {
+                $strippedContent = strip_tags($html);
+                return $this->cleanText($strippedContent);
+            } catch (\Exception $finalException) {
+                // Last resort: return empty string if all processing fails
+                return '';
+            }
         }
     }
 

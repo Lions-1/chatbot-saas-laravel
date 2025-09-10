@@ -7,13 +7,17 @@ use App\Models\Site;
 use App\Models\KbDocument;
 use App\Models\FaqPair;
 use App\Services\Crawl\CrawlService;
+use App\Services\Crawl\DocumentProcessor;
+use App\Services\Crawl\SitemapParser;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 
 class KnowledgeBaseController extends Controller
 {
     public function __construct(
-        private CrawlService $crawlService
+        private CrawlService $crawlService,
+        private DocumentProcessor $documentProcessor,
+        private SitemapParser $sitemapParser
     ) {}
 
     /**
@@ -41,18 +45,58 @@ class KnowledgeBaseController extends Controller
     {
         $validated = $request->validate([
             'site_id' => 'required|integer|exists:sites,id',
-            'urls' => 'required|array|min:1',
+            'urls' => 'sometimes|array|min:1',
             'urls.*' => 'required|url|max:500',
+            'domain' => 'sometimes|string|max:255',
+            'use_sitemap' => 'sometimes|boolean',
         ]);
 
         $site = Site::findOrFail($validated['site_id']);
-        $this->crawlService->crawlSite($site, $validated['urls']);
+        $urlsToCrawl = [];
+
+        // If domain provided and use_sitemap is true, discover URLs from sitemap
+        if (isset($validated['domain']) && ($validated['use_sitemap'] ?? false)) {
+            $sitemapUrls = $this->sitemapParser->discoverSitemaps($validated['domain']);
+            $relevantUrls = $this->sitemapParser->filterRelevantUrls($sitemapUrls);
+            $urlsToCrawl = array_merge($urlsToCrawl, array_slice($relevantUrls, 0, 50)); // Limit to 50 URLs
+        }
+
+        // Add manually specified URLs
+        if (isset($validated['urls'])) {
+            $urlsToCrawl = array_merge($urlsToCrawl, $validated['urls']);
+        }
+
+        if (empty($urlsToCrawl)) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'No URLs to crawl. Provide URLs or enable sitemap discovery.'
+            ], 400);
+        }
+
+        $urlsToCrawl = array_unique($urlsToCrawl);
+        $this->crawlService->crawlSite($site, $urlsToCrawl);
 
         return response()->json([
             'status' => 'success',
             'message' => 'Crawling started',
-            'urls_count' => count($validated['urls'])
+            'urls_count' => count($urlsToCrawl),
+            'urls' => array_slice($urlsToCrawl, 0, 10) // Show first 10 URLs
         ]);
+    }
+
+    /**
+     * Discover URLs from sitemap
+     * POST /api/admin/kb/discover
+     */
+    public function discover(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'domain' => 'required|string|max:255',
+        ]);
+
+        $recommendations = $this->sitemapParser->getCrawlRecommendations($validated['domain']);
+
+        return response()->json($recommendations);
     }
 
     /**
@@ -93,6 +137,9 @@ class KnowledgeBaseController extends Controller
                 'hash' => md5_file($file->getPathname()),
                 'fetched_at' => now(),
             ]);
+
+            // Process the uploaded document content
+            $this->documentProcessor->processUploadedDocument($document);
 
             $uploadedFiles[] = $document;
         }

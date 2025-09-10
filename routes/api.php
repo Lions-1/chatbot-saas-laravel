@@ -33,6 +33,7 @@ Route::middleware(['auth:sanctum', 'throttle:admin'])->prefix('admin')->group(fu
     // Knowledge base management
     Route::prefix('kb')->group(function () {
         Route::get('/documents', [KnowledgeBaseController::class, 'documents']);
+        Route::post('/discover', [KnowledgeBaseController::class, 'discover']);
         Route::post('/crawl', [KnowledgeBaseController::class, 'crawl']);
         Route::post('/upload', [KnowledgeBaseController::class, 'upload']);
         Route::delete('/documents/{document}', [KnowledgeBaseController::class, 'deleteDocument']);
