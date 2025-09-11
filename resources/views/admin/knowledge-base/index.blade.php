@@ -172,12 +172,15 @@
                                 </div>
                             </div>
                             
-                            <div>
+                            <div x-data="{ urlsText: '' }">
                                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                                     Additional URLs (one per line)
                                 </label>
-                                <textarea name="urls_text" rows="4" placeholder="https://example.com/page1&#10;https://example.com/page2"
+                                <textarea x-model="urlsText" rows="4" placeholder="https://example.com/page1&#10;https://example.com/page2"
                                           class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"></textarea>
+                                <template x-for="(url, index) in urlsText.split('\n').filter(u => u.trim())">
+                                    <input type="hidden" name="urls[]" :value="url.trim()">
+                                </template>
                             </div>
                         </div>
                         
@@ -261,15 +264,47 @@
                                                 {{ $faq->language }} • {{ $faq->created_at->diffForHumans() }}
                                             </p>
                                         </div>
-                                        <form method="POST" action="{{ route('admin.knowledge-base.faq.delete', $faq) }}" 
-                                              onsubmit="return confirm('Are you sure you want to delete this FAQ?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="text-red-400 hover:text-red-600">
+                                        <div class="flex space-x-2">
+                                            <button @click="editFaq = editFaq === {{ $faq->id }} ? null : {{ $faq->id }}" 
+                                                    class="text-indigo-400 hover:text-indigo-600">
                                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                                                 </svg>
                                             </button>
+                                            <form method="POST" action="{{ route('admin.knowledge-base.faq.delete', $faq) }}" 
+                                                  onsubmit="return confirm('Are you sure you want to delete this FAQ?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="text-red-400 hover:text-red-600">
+                                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                                    </svg>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Inline Edit Form -->
+                                    <div x-show="editFaq === {{ $faq->id }}" x-transition class="mt-4">
+                                        <form method="POST" action="{{ route('admin.knowledge-base.faq.update', $faq) }}">
+                                            @csrf
+                                            @method('PUT')
+                                            <div class="space-y-3">
+                                                <div>
+                                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Question</label>
+                                                    <input type="text" name="question" value="{{ $faq->question }}"
+                                                           class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Answer</label>
+                                                    <textarea name="answer_md" rows="3"
+                                                              class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">{{ $faq->answer_md }}</textarea>
+                                                </div>
+                                                <div class="flex space-x-2">
+                                                    <button type="submit" class="px-3 py-1 bg-indigo-600 text-white text-sm rounded-md hover:bg-indigo-700">Save</button>
+                                                    <button type="button" @click="editFaq = null" class="px-3 py-1 bg-gray-300 text-gray-700 text-sm rounded-md hover:bg-gray-400">Cancel</button>
+                                                </div>
+                                            </div>
                                         </form>
                                     </div>
                                 </li>
@@ -300,6 +335,7 @@
 function knowledgeBase() {
     return {
         activeTab: 'documents',
+        editFaq: null,
         
         init() {
             // Initialize tab state

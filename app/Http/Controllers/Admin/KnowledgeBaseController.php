@@ -36,7 +36,7 @@ class KnowledgeBaseController extends Controller
             $this->authorize('view', $selectedSite);
             
             $documents = $selectedSite->kbDocuments()
-                ->with('chunks')
+                ->withCount('chunks')
                 ->latest()
                 ->paginate(10);
                 
