@@ -6,6 +6,9 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use App\Models\Site;
+use App\Policies\SitePolicy;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -22,6 +25,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Register authorization policies
+        Gate::policy(Site::class, SitePolicy::class);
+        
         // Configure rate limiters for API endpoints
         RateLimiter::for('chat', function (Request $request) {
             return Limit::perMinute(60)->by($request->ip());
