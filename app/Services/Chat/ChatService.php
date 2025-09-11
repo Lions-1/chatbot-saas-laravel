@@ -9,6 +9,8 @@ use App\Services\Search\SearchService;
 use App\Services\Embed\EmbedService;
 use App\Services\Flows\FlowService;
 use App\Services\Security\SecurityService;
+use App\Services\Chat\ResponseGenerator;
+use App\Services\Chat\ConfidenceCalculator;
 
 class ChatService
 {
@@ -16,7 +18,9 @@ class ChatService
         private SearchService $searchService,
         private EmbedService $embedService,
         private FlowService $flowService,
-        private SecurityService $securityService
+        private SecurityService $securityService,
+        private ResponseGenerator $responseGenerator,
+        private ConfidenceCalculator $confidenceCalculator
     ) {}
 
     /**
@@ -63,7 +67,7 @@ class ChatService
         ]);
 
         // Generate response using RAG pipeline
-        $response = $this->generateResponse($site, $sanitizedMessage, $locale);
+        $response = $this->generateResponse($site, $sanitizedMessage, $locale, $conversation);
         
         // Store assistant message
         Message::create([
@@ -91,10 +95,10 @@ class ChatService
         ]);
     }
 
-    private function generateResponse(Site $site, string $message, string $locale): array
+    private function generateResponse(Site $site, string $message, string $locale, Conversation $conversation): array
     {
         // RAG pipeline implementation
-        $response = ['content' => '', 'citations' => [], 'confidence' => 0.0, 'provider' => 'unknown'];
+        $response = ['content' => '', 'citations' => [], 'confidence' => 0.0, 'provider' => 'fallback'];
         
         // 1. Flow processing - Check if message matches a flow
         $flow = $this->flowService->getDefaultFlow($site);
@@ -112,39 +116,22 @@ class ChatService
 
         // 2. FAQ matching - Check for direct FAQ matches first
         $faqResults = $this->searchService->searchFaqPairsEnhanced($site, $message, $locale, 3);
-        if (!empty($faqResults) && $faqResults[0]['score'] > 0.5) {
-            $bestFaq = $faqResults[0]['faq'];
-            return [
-                'content' => $bestFaq->answer_md,
-                'citations' => [
-                    [
-                        'type' => 'faq',
-                        'question' => $bestFaq->question,
-                        'source' => 'FAQ Database'
-                    ]
-                ],
-                'confidence' => min(1.0, $faqResults[0]['score'] + 0.3),
-                'provider' => 'faq',
-            ];
-        }
-
+        
         // 3. Knowledge base search using TF-IDF
         $kbResults = $this->searchService->searchKnowledgeBase($site, $message, $locale, 5);
-        if (!empty($kbResults)) {
-            $confidence = $this->searchService->calculateConfidence($kbResults, $message);
+        
+        // 4. Use ResponseGenerator for intelligent response synthesis
+        if (!empty($faqResults) || !empty($kbResults)) {
+            $response = $this->responseGenerator->generateResponse($kbResults, $faqResults, $message, $locale);
             
-            if ($confidence > 0.3) {
-                $synthesizedResponse = $this->synthesizeResponse($message, $kbResults, $faqResults);
-                return [
-                    'content' => $synthesizedResponse['content'],
-                    'citations' => $synthesizedResponse['citations'],
-                    'confidence' => $confidence,
-                    'provider' => 'knowledge-base',
-                ];
-            }
+            // Use ConfidenceCalculator for unified confidence scoring
+            $unifiedConfidence = $this->confidenceCalculator->calculateOverallConfidence($kbResults, $faqResults, $message);
+            $response['confidence'] = $unifiedConfidence;
+            $response['provider'] = $this->determineProvider($faqResults, $kbResults, $response);
+            return $response;
         }
 
-        // 4. Semantic search using embeddings (if available)
+        // 5. Semantic search using embeddings (if available)
         try {
             $embeddingResults = $this->embedService->searchByText($message, 'local', 3);
             if (!$embeddingResults->isEmpty()) {
@@ -152,11 +139,16 @@ class ChatService
                 
                 if ($embeddingConfidence > 0.4) {
                     $synthesizedResponse = $this->synthesizeEmbeddingResponse($message, $embeddingResults);
+                    
+                    // Apply conversation context adjustment to embedding confidence
+                    $messageCount = $this->getConversationMessageCount($conversation);
+                    $adjustedConfidence = $this->confidenceCalculator->adjustForConversationContext($embeddingConfidence, $messageCount);
+                    
                     return [
                         'content' => $synthesizedResponse['content'],
                         'citations' => $synthesizedResponse['citations'],
-                        'confidence' => $embeddingConfidence,
-                        'provider' => 'embeddings',
+                        'confidence' => $adjustedConfidence,
+                        'provider' => 'kb-semantic',
                     ];
                 }
             }
@@ -164,12 +156,51 @@ class ChatService
             // Embedding search failed, continue with fallback
         }
 
-        // 5. Fallback response when no good matches found
-        return $this->generateFallbackResponse($message, $faqResults, $kbResults);
+        // 6. Fallback response when no good matches found
+        $fallbackResponse = $this->responseGenerator->generateResponse([], [], $message, $locale);
+        
+        // Apply conversation context adjustment to fallback confidence
+        $messageCount = $this->getConversationMessageCount($conversation);
+        $adjustedConfidence = $this->confidenceCalculator->adjustForConversationContext($fallbackResponse['confidence'], $messageCount);
+        $fallbackResponse['confidence'] = $adjustedConfidence;
+        
+        return $fallbackResponse;
     }
 
     /**
-     * Synthesize response from knowledge base search results
+     * Determine the provider based on what sources were used
+     */
+    private function determineProvider(array $faqResults, array $kbResults, array $response): string
+    {
+        if ($response['response_type'] === 'faq') {
+            return 'faq';
+        } elseif ($response['response_type'] === 'knowledge_base') {
+            return 'kb-tfidf';
+        } elseif ($response['response_type'] === 'fallback') {
+            return 'fallback';
+        }
+        
+        // Fallback determination
+        if (!empty($faqResults) && $faqResults[0]['score'] > 0.3) {
+            return 'faq-kb-hybrid';
+        } elseif (!empty($kbResults)) {
+            return 'kb-tfidf';
+        }
+        
+        return 'fallback';
+    }
+
+    /**
+     * Get the number of messages in the conversation for context adjustment
+     */
+    private function getConversationMessageCount(Conversation $conversation): int
+    {
+        return Message::where('conversation_id', $conversation->id)->count();
+    }
+
+    /**
+     * Legacy: Synthesize response from knowledge base search results  
+     * @deprecated Use ResponseGenerator instead
      */
     private function synthesizeResponse(string $query, array $kbResults, array $faqResults = []): array
     {
@@ -221,7 +252,8 @@ class ChatService
     }
 
     /**
-     * Synthesize response from embedding search results
+     * Legacy: Synthesize response from embedding search results
+     * @deprecated Use ResponseGenerator instead  
      */
     private function synthesizeEmbeddingResponse(string $query, $embeddingResults): array
     {
@@ -254,7 +286,8 @@ class ChatService
     }
 
     /**
-     * Generate fallback response when no good matches are found
+     * Legacy: Generate fallback response when no good matches are found
+     * @deprecated Use ResponseGenerator instead
      */
     private function generateFallbackResponse(string $message, array $faqResults = [], array $kbResults = []): array
     {
