@@ -1,0 +1,100 @@
+/* Widget iframe reset and base styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: transparent;
+}
+
+#widget-container {
+    width: 100%;
+    height: 100%;
+    position: relative;
+}
+
+/* GDPR Consent Styles */
+.gdpr-consent-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+}
+
+.gdpr-consent-modal {
+    background: white;
+    border-radius: 8px;
+    padding: 24px;
+    max-width: 400px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.gdpr-consent-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: #333;
+}
+
+.gdpr-consent-text {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #666;
+    margin-bottom: 20px;
+}
+
+.gdpr-consent-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+}
+
+.gdpr-consent-btn {
+    padding: 10px 20px;
+    border-radius: 6px;
+    border: none;
+    font-size: 14px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+
+.gdpr-consent-btn:hover {
+    opacity: 0.8;
+}
+
+.gdpr-consent-accept {
+    background: #28a745;
+    color: white;
+}
+
+.gdpr-consent-decline {
+    background: #6c757d;
+    color: white;
+}
+
+.privacy-link {
+    color: #007bff;
+    text-decoration: none;
+}
+
+.privacy-link:hover {
+    text-decoration: underline;
+}
+
+.hidden {
+    display: none !important;
+}

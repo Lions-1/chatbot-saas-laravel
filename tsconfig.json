@@ -1,0 +1,32 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "jsx": "preserve",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "baseUrl": "resources/js",
+    "paths": {
+      "@/*": ["./*"],
+      "@/widget/*": ["./widget/*"],
+      "@/widget/types": ["./widget/types"],
+      "@/widget/utils/uuid": ["./widget/utils/uuid"],
+      "@/widget/utils/storage": ["./widget/utils/storage"],
+      "@/widget/api/client": ["./widget/api/client"],
+      "@/widget/components/renderer": ["./widget/components/renderer"],
+      "@/widget/core/state": ["./widget/core/state"],
+      "@/widget/utils/theme": ["./widget/utils/theme"]
+    }
+  },
+  "include": ["resources/js/**/*.ts", "resources/js/**/*.js"],
+  "exclude": ["node_modules", "public", "vendor"]
+}

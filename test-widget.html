@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Widget Handshake Test</title>
+    <script>
+        // Debug console to track handshake
+        const originalConsoleLog = console.log;
+        const originalConsoleError = console.error;
+        const originalConsoleWarn = console.warn;
+        
+        function debugLog(type, ...args) {
+            const timestamp = new Date().toISOString();
+            const entry = document.createElement('div');
+            entry.style.cssText = `
+                padding: 5px;
+                border-left: 3px solid ${type === 'error' ? 'red' : type === 'warn' ? 'orange' : 'blue'};
+                margin: 2px 0;
+                background: ${type === 'error' ? '#ffe6e6' : type === 'warn' ? '#fff3cd' : '#e6f3ff'};
+                font-family: monospace;
+                font-size: 12px;
+            `;
+            entry.textContent = `[${timestamp}] ${type.toUpperCase()}: ${args.join(' ')}`;
+            document.getElementById('debug-log').appendChild(entry);
+            
+            // Keep original console behavior
+            if (type === 'error') originalConsoleError(...args);
+            else if (type === 'warn') originalConsoleWarn(...args);
+            else originalConsoleLog(...args);
+        }
+        
+        console.log = (...args) => debugLog('log', ...args);
+        console.error = (...args) => debugLog('error', ...args);
+        console.warn = (...args) => debugLog('warn', ...args);
+        
+        // Listen for all postMessage events to monitor handshake
+        window.addEventListener('message', (event) => {
+            debugLog('log', `PostMessage received from ${event.origin}:`, JSON.stringify(event.data));
+        });
+        
+        // Debug widget loading
+        window.addEventListener('load', () => {
+            debugLog('log', 'Page loaded, widget should be initializing...');
+            
+            // Check if widget loaded after a delay
+            setTimeout(() => {
+                const iframe = document.querySelector('iframe[title="Chat Widget"]');
+                if (iframe) {
+                    debugLog('log', `Widget iframe found with src: ${iframe.src}`);
+                    debugLog('log', `Widget iframe URL search params: ${new URL(iframe.src).search}`);
+                } else {
+                    debugLog('error', 'Widget iframe not found - handshake may have failed');
+                }
+            }, 2000);
+        });
+    </script>
+</head>
+<body>
+    <h1>Widget Handshake Test Page</h1>
+    <p>This page tests the handshake deadlock fix and cross-origin functionality.</p>
+    
+    <div style="margin: 20px 0;">
+        <h3>Debug Log:</h3>
+        <div id="debug-log" style="
+            border: 1px solid #ccc;
+            height: 300px;
+            overflow-y: auto;
+            padding: 10px;
+            background: #f9f9f9;
+        "></div>
+    </div>
+    
+    <div style="margin: 20px 0;">
+        <button onclick="window.ChatWidgetConfig && new window.IframeWidgetWrapper(window.ChatWidgetConfig)">
+            Reinitialize Widget (Debug)
+        </button>
+    </div>
+    
+    <!-- Widget embed script -->
+    <script src="http://localhost:5000/widget/1/script.js" async></script>
+</body>
+</html>

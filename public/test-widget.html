@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Widget Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .test-info {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .content {
+            line-height: 1.6;
+            color: #666;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #999;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Chat Widget Integration Test</h1>
+        
+        <div class="test-info">
+            <strong>Test Instructions:</strong>
+            <ul>
+                <li>The chat widget should appear in the bottom-right corner</li>
+                <li>Click the chat button to open the widget</li>
+                <li>Try sending a test message</li>
+                <li>Check for proper mobile responsiveness</li>
+                <li>Verify GDPR consent if enabled</li>
+            </ul>
+        </div>
+        
+        <div class="content">
+            <h2>Sample Website Content</h2>
+            <p>This is a test page to demonstrate the chat widget integration. The widget should load independently of the page styles and function properly.</p>
+            
+            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p>
+            
+            <h3>Features to Test</h3>
+            <ul>
+                <li>Widget positioning and responsiveness</li>
+                <li>Message sending and receiving</li>
+                <li>Theme customization</li>
+                <li>Error handling</li>
+                <li>GDPR consent flow</li>
+            </ul>
+            
+            <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+        </div>
+        
+        <div class="footer">
+            Chat Widget Test Page - Check browser console for any errors
+        </div>
+    </div>
+
+    <!-- Test widget embed - using test-site as site ID -->
+    <script src="/widget/test-site/script.js" async></script>
+</body>
+</html>

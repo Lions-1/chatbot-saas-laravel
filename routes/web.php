@@ -19,3 +19,6 @@ Route::middleware('auth')->group(function () {
 
 require __DIR__.'/auth.php';
 require __DIR__.'/admin.php';
+
+// Widget routes
+Route::prefix('widget')->group(base_path('routes/widget.php'));

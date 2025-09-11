@@ -1,4 +1,4 @@
-modules = ["php-8.2", "nodejs-20"]
+modules = ["php-8.2", "nodejs-20", "postgresql-16"]
 [agent]
 expertMode = true
 
@@ -31,7 +31,7 @@ localPort = 5000
 externalPort = 80
 
 [[ports]]
-localPort = 36373
+localPort = 43755
 externalPort = 3000
 
 [nix]
