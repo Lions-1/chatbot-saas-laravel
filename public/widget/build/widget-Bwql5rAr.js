@@ -1,2 +1,0 @@
-import{C as t}from"./widget-DQZTonB2.js";const i={widgets:new Map,init(i,e){this.widgets.has(i.siteId)&&this.destroy(i.siteId);const s=new t(i,e);return this.widgets.set(i.siteId,s),s},destroy(t){const i=this.widgets.get(t);i&&(i.destroy(),this.widgets.delete(t))},destroyAll(){this.widgets.forEach(t=>t.destroy()),this.widgets.clear()}};"undefined"!=typeof window&&(window.ChatWidget=i,window.ChatWidgetConfig&&i.init(window.ChatWidgetConfig));
-//# sourceMappingURL=widget-Bwql5rAr.js.map

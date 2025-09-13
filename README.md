@@ -1,66 +1,130 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# NoteTaker - AI-Powered Chatbot SaaS Platform
 
 <p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+  <img src="https://via.placeholder.com/400x100/667eea/ffffff?text=NoteTaker" alt="NoteTaker Logo">
 </p>
 
-## About Laravel
+<p align="center">
+  <strong>Professional AI Chatbot Solution for Websites</strong><br>
+  Easy to install, customize, and deploy on any website
+</p>
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 🚀 Features
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **🤖 AI-Powered Conversations** - Intelligent responses using advanced AI models
+- **📚 Knowledge Base Integration** - Upload documents, PDFs, and create FAQ pairs
+- **🎨 Customizable Widget** - Match your brand colors and positioning
+- **📊 Analytics Dashboard** - Track conversations, user satisfaction, and popular questions
+- **🌍 Multi-language Support** - Built-in internationalization with RTL support
+- **⚡ Real-time Streaming** - Live response streaming for better user experience
+- **🔒 GDPR Compliant** - Data privacy controls and consent management
+- **📱 Responsive Design** - Works perfectly on desktop and mobile devices
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## 🛠️ Installation
 
-## Learning Laravel
+### Quick Start (Recommended)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+1. **Upload files** to your web server
+2. **Navigate** to `http://yoursite.com/public/install.php`
+3. **Follow the installation wizard**:
+   - Check system requirements
+   - Configure database (SQLite or MySQL)
+   - Create admin account
+   - Complete setup
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+### Manual Installation
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```bash
+# Clone or extract files
+cd /path/to/your/webroot
 
-## Laravel Sponsors
+# Install PHP dependencies (if composer available)
+composer install --no-dev --optimize-autoloader
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+# Set permissions
+chmod -R 755 storage bootstrap/cache
+chmod 666 database/database.sqlite
 
-### Premium Partners
+# Run installation
+php public/install.php
+```
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+## 📋 System Requirements
 
-## Contributing
+- **PHP 8.2+** with extensions:
+  - PDO (SQLite or MySQL)
+  - mbstring, openssl, tokenizer
+  - xml, ctype, json, bcmath
+  - fileinfo, curl
+- **Web Server** (Apache/Nginx)
+- **Database** (SQLite recommended, MySQL supported)
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## 🎯 Usage
 
-## Code of Conduct
+### Admin Panel
+Access your admin dashboard at `/admin` to:
+- Manage knowledge base content
+- Configure chatbot appearance
+- View conversation analytics
+- Customize responses and flows
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Widget Integration
+Add the widget to any website:
 
-## Security Vulnerabilities
+```html
+<script 
+  src="http://yoursite.com/widget/loader.js"
+  data-notetaker-site-id="your-site-id"
+  data-notetaker-theme="light"
+  data-notetaker-position="bottom-right">
+</script>
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## 🔧 Configuration
 
-## License
+### Environment Variables
+Key settings in `.env`:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```env
+APP_NAME="NoteTaker"
+APP_URL=http://localhost/notetaker/public
+
+# Database
+DB_CONNECTION=sqlite
+DB_DATABASE=/path/to/database.sqlite
+
+# NoteTaker Settings
+NOTETAKER_SITE_NAME="Your Site Name"
+NOTETAKER_DEFAULT_GREETING="Hello! How can I help?"
+NOTETAKER_WIDGET_THEME="light"
+NOTETAKER_PRIMARY_COLOR="#667eea"
+```
+
+## 📚 Documentation
+
+- **[Installation Guide](INSTALLER_README.md)** - Detailed setup instructions
+- **[Quick Start Guide](QUICK_START.md)** - Get up and running fast
+- **[Setup Guide](SETUP_GUIDE.md)** - Advanced configuration options
+
+## 🔒 Security
+
+- Rate limiting on API endpoints
+- CSRF protection on all forms
+- SQL injection prevention
+- XSS protection
+- Secure session management
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 🆘 Support
+
+For support and questions:
+- Check the documentation files
+- Review the installation guides
+- Ensure system requirements are met
+
+---
+
+**NoteTaker** - Making customer support intelligent and effortless.

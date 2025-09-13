@@ -18,6 +18,12 @@
         <div class="min-h-screen bg-gray-100">
             @include('layouts.navigation')
 
+            <!-- NoteTaker Widget Script -->
+            <script src="{{ url('widget/loader.js') }}?v={{ time() }}" 
+                    data-notetaker-site-id="{{ $site->id ?? 'default' }}"
+                    data-notetaker-cache-bust="{{ time() }}">
+            </script>
+
             <!-- Page Heading -->
             @isset($header)
                 <header class="bg-white shadow">

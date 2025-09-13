@@ -24,9 +24,18 @@ class ChatService
     ) {}
 
     /**
+     * Process a chat message with streaming support
+     */
+    public function processMessageStream(Site $site, string $sessionId, string $message, string $locale = 'en', callable $streamCallback = null): array
+    {
+        // Use regular processing but with streaming callback
+        return $this->processMessage($site, $sessionId, $message, $locale, $streamCallback);
+    }
+
+    /**
      * Process a chat message and generate response
      */
-    public function processMessage(Site $site, string $sessionId, string $message, string $locale = 'en'): array
+    public function processMessage(Site $site, string $sessionId, string $message, string $locale = 'en', callable $streamCallback = null): array
     {
         // 1. Security validation
         $validationErrors = $this->securityService->validateMessage($message);

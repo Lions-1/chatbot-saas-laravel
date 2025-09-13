@@ -1,0 +1,883 @@
+openapi: 3.0.3
+info:
+  title: NoteTaker Chatbot SaaS API
+  description: |
+    Professional self-hosted chatbot platform API for intelligent customer support.
+    
+    ## Authentication
+    - Public endpoints (chat, feedback) require site_id parameter
+    - Admin endpoints require Bearer token authentication
+    - Rate limiting applies to all endpoints
+    
+    ## Features
+    - Real-time chat with SSE streaming
+    - Knowledge base management
+    - Analytics and reporting
+    - GDPR compliance tools
+    - Multi-language support
+    
+  version: 1.0.0
+  contact:
+    name: NoteTaker Support
+    url: https://notetaker.example.com/support
+    email: support@notetaker.example.com
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: https://your-domain.com/api
+    description: Production server
+  - url: http://localhost:8000/api
+    description: Development server
+
+paths:
+  /chat:
+    post:
+      summary: Send chat message
+      description: Process a user message and return an AI-generated response with citations
+      tags:
+        - Chat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - message
+                - session_id
+                - site_id
+              properties:
+                message:
+                  type: string
+                  maxLength: 2000
+                  description: User's message
+                  example: "How do I get started with your platform?"
+                session_id:
+                  type: string
+                  maxLength: 255
+                  description: Unique session identifier
+                  example: "session_123456"
+                site_id:
+                  type: string
+                  description: Site identifier or domain
+                  example: "demo.chatbot.com"
+                locale:
+                  type: string
+                  maxLength: 10
+                  description: User's preferred language
+                  example: "en"
+                  enum: [en, fr, ar]
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  answer_md:
+                    type: string
+                    description: Response in Markdown format
+                    example: "Getting started is easy! Simply sign up for an account..."
+                  citations:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        title:
+                          type: string
+                          example: "Getting Started Guide"
+                        url:
+                          type: string
+                          example: "https://demo.chatbot.com/docs/getting-started"
+                        snippet:
+                          type: string
+                          example: "Quick setup guide for new users"
+                  confidence:
+                    type: number
+                    format: float
+                    minimum: 0
+                    maximum: 1
+                    description: Confidence score for the response
+                    example: 0.95
+                  provider_used:
+                    type: string
+                    description: AI provider used for response
+                    example: "kb-only"
+                    enum: [kb-only, openai-hybrid]
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /chat/stream:
+    get:
+      summary: Stream chat response
+      description: Stream chat response using Server-Sent Events for real-time experience
+      tags:
+        - Chat
+      parameters:
+        - name: message
+          in: query
+          required: true
+          schema:
+            type: string
+            maxLength: 2000
+          description: User's message
+        - name: session_id
+          in: query
+          required: true
+          schema:
+            type: string
+            maxLength: 255
+          description: Unique session identifier
+        - name: site_id
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Site identifier or domain
+        - name: locale
+          in: query
+          schema:
+            type: string
+            maxLength: 10
+            enum: [en, fr, ar]
+          description: User's preferred language
+      responses:
+        '200':
+          description: SSE stream of chat response
+          content:
+            text/event-stream:
+              schema:
+                type: string
+                description: Server-Sent Events stream
+              example: |
+                data: {"type": "start", "message": "Processing your message..."}
+                
+                data: {"type": "chunk", "content": "Getting started"}
+                
+                data: {"type": "complete", "answer_md": "...", "citations": [...]}
+                
+                data: {"type": "end"}
+
+  /feedback:
+    post:
+      summary: Submit feedback
+      description: Submit user feedback on chat responses
+      tags:
+        - Chat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - session_id
+                - rating
+              properties:
+                session_id:
+                  type: string
+                  description: Session identifier
+                message_id:
+                  type: integer
+                  description: Specific message ID (optional)
+                rating:
+                  type: string
+                  enum: [up, down]
+                  description: Thumbs up or down
+                comment:
+                  type: string
+                  maxLength: 500
+                  description: Optional feedback comment
+      responses:
+        '200':
+          description: Feedback submitted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "success"
+
+  /consent:
+    post:
+      summary: Update consent
+      description: Update user consent for data collection
+      tags:
+        - Privacy
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - session_id
+                - site_id
+                - consent
+              properties:
+                session_id:
+                  type: string
+                  description: Session identifier
+                site_id:
+                  type: string
+                  description: Site identifier
+                consent:
+                  type: boolean
+                  description: Consent flag
+      responses:
+        '200':
+          description: Consent updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "success"
+
+  /health:
+    get:
+      summary: Health check
+      description: Check API health status
+      tags:
+        - System
+      responses:
+        '200':
+          description: System is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "ok"
+                  timestamp:
+                    type: string
+                    format: date-time
+                    example: "2024-01-01T12:00:00Z"
+                  version:
+                    type: string
+                    example: "1.0.0"
+
+  /admin/sites:
+    get:
+      summary: List sites
+      description: Get list of all sites for authenticated user
+      tags:
+        - Admin
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of sites
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Site'
+                  meta:
+                    $ref: '#/components/schemas/PaginationMeta'
+    post:
+      summary: Create site
+      description: Create a new chatbot site
+      tags:
+        - Admin
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - domain
+              properties:
+                domain:
+                  type: string
+                  description: Site domain
+                  example: "example.com"
+                settings_json:
+                  type: object
+                  description: Site configuration
+      responses:
+        '201':
+          description: Site created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Site'
+
+  /admin/sites/{site}:
+    put:
+      summary: Update site
+      description: Update site configuration
+      tags:
+        - Admin
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: site
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: Site ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                domain:
+                  type: string
+                settings_json:
+                  type: object
+      responses:
+        '200':
+          description: Site updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Site'
+    delete:
+      summary: Delete site
+      description: Delete a site and all associated data
+      tags:
+        - Admin
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: site
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: Site ID
+      responses:
+        '204':
+          description: Site deleted successfully
+
+  /kb/documents:
+    get:
+      summary: List documents
+      description: Get knowledge base documents
+      tags:
+        - Knowledge Base
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: site_id
+          in: query
+          schema:
+            type: integer
+          description: Filter by site ID
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, processing, completed, failed]
+          description: Filter by status
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+          description: Page number
+        - name: per_page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+          description: Items per page
+      responses:
+        '200':
+          description: List of documents
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Document'
+                  meta:
+                    $ref: '#/components/schemas/PaginationMeta'
+
+  /kb/crawl:
+    post:
+      summary: Start crawling
+      description: Start crawling a website to build knowledge base
+      tags:
+        - Knowledge Base
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - site_id
+                - urls
+              properties:
+                site_id:
+                  type: integer
+                  description: Site ID
+                urls:
+                  type: array
+                  items:
+                    type: string
+                    format: uri
+                  description: URLs to crawl
+                  example: ["https://example.com", "https://example.com/docs"]
+                max_pages:
+                  type: integer
+                  minimum: 1
+                  maximum: 1000
+                  description: Maximum pages to crawl
+                  default: 100
+      responses:
+        '202':
+          description: Crawling started
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  job_id:
+                    type: string
+                    description: Background job ID
+                  status:
+                    type: string
+                    example: "started"
+
+  /kb/upload:
+    post:
+      summary: Upload document
+      description: Upload a document to the knowledge base
+      tags:
+        - Knowledge Base
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - site_id
+                - file
+              properties:
+                site_id:
+                  type: integer
+                  description: Site ID
+                file:
+                  type: string
+                  format: binary
+                  description: Document file (PDF, CSV, MD)
+                language:
+                  type: string
+                  enum: [en, fr, ar]
+                  description: Document language
+                  default: en
+      responses:
+        '201':
+          description: Document uploaded successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+
+  /kb/faq:
+    get:
+      summary: List FAQs
+      description: Get FAQ pairs for a site
+      tags:
+        - Knowledge Base
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: site_id
+          in: query
+          required: true
+          schema:
+            type: integer
+          description: Site ID
+        - name: language
+          in: query
+          schema:
+            type: string
+            enum: [en, fr, ar]
+          description: Filter by language
+      responses:
+        '200':
+          description: List of FAQ pairs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FaqPair'
+    post:
+      summary: Create FAQ
+      description: Create a new FAQ pair
+      tags:
+        - Knowledge Base
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - site_id
+                - question
+                - answer_md
+              properties:
+                site_id:
+                  type: integer
+                question:
+                  type: string
+                  maxLength: 1000
+                answer_md:
+                  type: string
+                  maxLength: 5000
+                language:
+                  type: string
+                  enum: [en, fr, ar]
+                  default: en
+                tags:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        '201':
+          description: FAQ created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FaqPair'
+
+  /analytics/dashboard:
+    get:
+      summary: Get dashboard analytics
+      description: Get analytics data for dashboard
+      tags:
+        - Analytics
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: site_id
+          in: query
+          schema:
+            type: integer
+          description: Filter by site ID
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date
+          description: Start date (YYYY-MM-DD)
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date
+          description: End date (YYYY-MM-DD)
+      responses:
+        '200':
+          description: Dashboard analytics
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total_conversations:
+                    type: integer
+                    example: 1250
+                  messages_today:
+                    type: integer
+                    example: 45
+                  deflection_rate:
+                    type: number
+                    format: float
+                    example: 0.78
+                  avg_response_time:
+                    type: number
+                    format: float
+                    example: 1.2
+                  satisfaction_score:
+                    type: number
+                    format: float
+                    example: 4.3
+                  conversation_trends:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        date:
+                          type: string
+                          format: date
+                        count:
+                          type: integer
+                  top_questions:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        question:
+                          type: string
+                        count:
+                          type: integer
+
+  /dsar/request:
+    post:
+      summary: Request data export
+      description: Create a GDPR data subject access request
+      tags:
+        - Privacy
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - site_id
+                - session_id_hash
+              properties:
+                site_id:
+                  type: integer
+                  description: Site ID
+                session_id_hash:
+                  type: string
+                  description: Hashed session ID
+                email:
+                  type: string
+                  format: email
+                  description: Email for notification (optional)
+      responses:
+        '201':
+          description: DSAR request created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  export_token:
+                    type: string
+                    description: Token for data export
+                  expires_at:
+                    type: string
+                    format: date-time
+                    description: Export link expiration
+
+  /dsar/export/{token}:
+    get:
+      summary: Export user data
+      description: Download user data using DSAR token
+      tags:
+        - Privacy
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Export token from DSAR request
+      responses:
+        '200':
+          description: User data export
+          content:
+            application/zip:
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: Token not found or expired
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error message
+          example: "Invalid input"
+        details:
+          type: object
+          description: Additional error details
+        code:
+          type: string
+          description: Error code
+          example: "VALIDATION_ERROR"
+
+    Site:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        owner_user_id:
+          type: integer
+          example: 1
+        domain:
+          type: string
+          example: "example.com"
+        settings_json:
+          type: object
+          description: Site configuration
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    Document:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        site_id:
+          type: integer
+          example: 1
+        source_type:
+          type: string
+          enum: [crawl, upload, api]
+          example: "crawl"
+        url_or_path:
+          type: string
+          example: "https://example.com/docs"
+        status:
+          type: string
+          enum: [pending, processing, completed, failed]
+          example: "completed"
+        lang:
+          type: string
+          example: "en"
+        hash:
+          type: string
+          example: "abc123..."
+        fetched_at:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    FaqPair:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        site_id:
+          type: integer
+          example: 1
+        question:
+          type: string
+          example: "How do I get started?"
+        answer_md:
+          type: string
+          example: "Getting started is easy! Simply..."
+        language:
+          type: string
+          example: "en"
+        tags:
+          type: array
+          items:
+            type: string
+          example: ["getting-started", "setup"]
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    PaginationMeta:
+      type: object
+      properties:
+        current_page:
+          type: integer
+          example: 1
+        per_page:
+          type: integer
+          example: 15
+        total:
+          type: integer
+          example: 100
+        last_page:
+          type: integer
+          example: 7
+        from:
+          type: integer
+          example: 1
+        to:
+          type: integer
+          example: 15
+
+tags:
+  - name: Chat
+    description: Chat and messaging endpoints
+  - name: Knowledge Base
+    description: Knowledge base management
+  - name: Admin
+    description: Administrative functions
+  - name: Analytics
+    description: Analytics and reporting
+  - name: Privacy
+    description: Privacy and GDPR compliance
+  - name: System
+    description: System health and status

@@ -4,13 +4,19 @@ use App\Http\Controllers\Api\ChatController;
 use App\Http\Controllers\Api\AdminController;
 use App\Http\Controllers\Api\KnowledgeBaseController;
 use App\Http\Controllers\Api\AnalyticsController;
+use App\Http\Controllers\Api\WidgetController;
 use Illuminate\Support\Facades\Route;
 
 // Public Widget API Routes (rate limited for public access)
 Route::middleware(['throttle:chat'])->group(function () {
     Route::post('/chat', [ChatController::class, 'chat']);
+    Route::get('/chat/stream', [ChatController::class, 'stream']);
     Route::post('/feedback', [ChatController::class, 'feedback']);
     Route::post('/consent', [ChatController::class, 'consent']);
+    
+    // Widget configuration
+    Route::get('/widget/config', [WidgetController::class, 'config']);
+    Route::get('/widget/loader.js', [WidgetController::class, 'loader']);
 });
 
 // Health check endpoint

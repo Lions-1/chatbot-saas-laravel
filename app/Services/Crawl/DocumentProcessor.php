@@ -18,7 +18,10 @@ class DocumentProcessor
             $filePath = storage_path('app/' . $document->url_or_path);
             
             if (!file_exists($filePath)) {
-                $document->update(['status' => 'failed']);
+                $document->update([
+                    'status' => 'failed',
+                    'error_message' => 'File not found: ' . $filePath
+                ]);
                 return false;
             }
 
@@ -45,7 +48,10 @@ class DocumentProcessor
             }
 
             if (empty($content)) {
-                $document->update(['status' => 'failed']);
+                $document->update([
+                    'status' => 'failed',
+                    'error_message' => 'Could not extract content from file'
+                ]);
                 return false;
             }
 
@@ -65,7 +71,10 @@ class DocumentProcessor
             return true;
 
         } catch (\Exception $e) {
-            $document->update(['status' => 'failed']);
+            $document->update([
+                'status' => 'failed',
+                'error_message' => $e->getMessage()
+            ]);
             return false;
         }
     }

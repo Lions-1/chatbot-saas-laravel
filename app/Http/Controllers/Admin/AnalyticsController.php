@@ -22,9 +22,7 @@ class AnalyticsController extends Controller
 
         $analytics = [];
         
-        if ($selectedSite) {
-            $this->authorize('view', $selectedSite);
-            
+        if ($selectedSite && $user->id === $selectedSite->owner_user_id) {
             // Daily rollups for the last 30 days
             $dailyRollups = $selectedSite->analyticsDaily()
                 ->where('date', '>=', now()->subDays(30))
@@ -38,14 +36,17 @@ class AnalyticsController extends Controller
                 ->limit(10)
                 ->get();
             
+            // Calculate average messages per conversation safely
+            $conversationsWithCount = $selectedSite->conversations()->withCount('messages')->get();
+            $avgMessages = $conversationsWithCount->count() > 0 ? 
+                $conversationsWithCount->avg('messages_count') : 0;
+            
             $analytics = [
                 'daily_rollups' => $dailyRollups,
                 'recent_conversations' => $recentConversations,
                 'total_conversations' => $selectedSite->conversations()->count(),
-                'avg_messages_per_conversation' => $selectedSite->conversations()
-                    ->withCount('messages')
-                    ->get()
-                    ->avg('messages_count'),
+                'avg_messages_per_conversation' => round($avgMessages, 2),
+                'total_messages' => $conversationsWithCount->sum('messages_count'),
             ];
         }
 

@@ -1,4 +1,7 @@
 {
+    "name": "notetaker-chatbot-saas",
+    "version": "1.0.0",
+    "description": "NoteTaker - AI-Powered Chatbot SaaS Platform",
     "private": true,
     "type": "module",
     "scripts": {

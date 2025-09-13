@@ -64,6 +64,88 @@ class ChatController extends Controller
     }
 
     /**
+     * Stream chat response using Server-Sent Events
+     * GET /api/chat/stream
+     */
+    public function stream(Request $request)
+    {
+        $validated = $request->validate([
+            'message' => 'required|string|max:2000',
+            'session_id' => 'required|string|max:255',
+            'site_id' => 'required|string',
+            'locale' => 'sometimes|string|max:10',
+        ]);
+
+        // Security validation
+        if (!$this->securityService->validateRequest($request)) {
+            return response('data: {"error": "Request blocked by security policy"}\n\n', 429)
+                ->header('Content-Type', 'text/plain');
+        }
+
+        // Find site
+        try {
+            $site = Site::where('domain', $validated['site_id'])
+                       ->orWhere('id', $validated['site_id'])
+                       ->firstOrFail();
+        } catch (\Exception $e) {
+            return response('data: {"error": "Site not found"}\n\n', 404)
+                ->header('Content-Type', 'text/plain');
+        }
+
+        // Set up SSE headers
+        $response = response()->stream(function () use ($site, $validated) {
+            // Set up streaming
+            echo "data: " . json_encode(['type' => 'start', 'message' => 'Processing your message...']) . "\n\n";
+            ob_flush();
+            flush();
+
+            try {
+                // Process message with streaming callback
+                $response = $this->chatService->processMessageStream(
+                    $site,
+                    $validated['session_id'],
+                    $validated['message'],
+                    $validated['locale'] ?? 'en',
+                    function ($chunk) {
+                        echo "data: " . json_encode([
+                            'type' => 'chunk',
+                            'content' => $chunk
+                        ]) . "\n\n";
+                        ob_flush();
+                        flush();
+                    }
+                );
+
+                // Send final response
+                echo "data: " . json_encode([
+                    'type' => 'complete',
+                    'answer_md' => $response['content'],
+                    'citations' => $response['citations'] ?? [],
+                    'confidence' => $response['confidence'] ?? 0.0,
+                    'provider_used' => $response['provider'] ?? 'kb-only',
+                ]) . "\n\n";
+
+            } catch (\Exception $e) {
+                echo "data: " . json_encode([
+                    'type' => 'error',
+                    'error' => 'Internal server error'
+                ]) . "\n\n";
+            }
+
+            echo "data: " . json_encode(['type' => 'end']) . "\n\n";
+            ob_flush();
+            flush();
+        });
+
+        $response->headers->set('Content-Type', 'text/event-stream');
+        $response->headers->set('Cache-Control', 'no-cache');
+        $response->headers->set('Connection', 'keep-alive');
+        $response->headers->set('X-Accel-Buffering', 'no'); // Disable nginx buffering
+
+        return $response;
+    }
+
+    /**
      * Submit feedback on a chat response
      * POST /api/feedback
      */
@@ -76,8 +158,16 @@ class ChatController extends Controller
             'comment' => 'sometimes|string|max:500',
         ]);
 
+        $site = Site::where('domain', $request->header('host'))
+                   ->orWhere('id', $validated['site_id'] ?? null)
+                   ->firstOrFail();
+
         // Log feedback for analytics
-        // TODO: Implement feedback storage and analytics
+        \Log::info('Chat feedback received', [
+            'session_id' => $validated['session_id'],
+            'rating' => $validated['rating'],
+            'site_id' => $site->id
+        ]);
 
         return response()->json(['status' => 'success']);
     }

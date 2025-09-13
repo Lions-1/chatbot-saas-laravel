@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NoteTaker Chatbot - Live Demo</title>
+    <meta name="description" content="Experience the NoteTaker chatbot in action. See how it can help answer questions and engage with your website visitors.">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .demo-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 3rem;
+        }
+        
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .demo-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        
+        .demo-card {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .demo-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .demo-card h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+        
+        .demo-card p {
+            margin-bottom: 1.5rem;
+            color: #666;
+        }
+        
+        .demo-button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.3s ease;
+        }
+        
+        .demo-button:hover {
+            background: #5a6fd8;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 3rem 0;
+        }
+        
+        .feature-card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 1.5rem;
+            color: white;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .feature-card h4 {
+            margin-bottom: 0.5rem;
+            font-size: 1.2rem;
+        }
+        
+        .feature-card p {
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+        
+        .screenshot-section {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .screenshot-section h3 {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #333;
+        }
+        
+        .screenshots-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+        
+        .screenshot {
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .screenshot:hover {
+            transform: scale(1.05);
+        }
+        
+        .screenshot img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        
+        .screenshot-placeholder {
+            background: linear-gradient(45deg, #f0f0f0, #e0e0e0);
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-style: italic;
+        }
+        
+        .cta-section {
+            text-align: center;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 3rem 2rem;
+            color: white;
+            margin-top: 3rem;
+        }
+        
+        .cta-section h3 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+        
+        .cta-section p {
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+        
+        .cta-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .cta-button {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+        
+        .cta-button:hover {
+            background: #f8f9ff;
+            transform: translateY(-2px);
+        }
+        
+        .cta-button.secondary {
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+        }
+        
+        .cta-button.secondary:hover {
+            background: white;
+            color: #667eea;
+        }
+        
+        @media (max-width: 768px) {
+            .demo-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .demo-container {
+                padding: 1rem;
+            }
+        }
+        
+        /* Widget will appear here */
+        .widget-demo-trigger {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            font-size: 1rem;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+            z-index: 1000;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-container">
+        <header class="header">
+            <h1>NoteTaker Chatbot</h1>
+            <p>Experience intelligent customer support with our AI-powered chatbot. Try it live on this demo page!</p>
+        </header>
+        
+        <div class="demo-grid">
+            <div class="demo-card">
+                <h3>🤖 Smart Responses</h3>
+                <p>Our chatbot uses advanced search algorithms to find the most relevant answers from your knowledge base and FAQ.</p>
+                <button class="demo-button" onclick="triggerDemo('How does the chatbot work?')">Try Smart Search</button>
+            </div>
+            
+            <div class="demo-card">
+                <h3>⚡ Real-time Streaming</h3>
+                <p>Watch responses appear in real-time with our Server-Sent Events streaming technology for a smooth user experience.</p>
+                <button class="demo-button" onclick="triggerDemo('Tell me about your features')">See Streaming</button>
+            </div>
+        </div>
+        
+        <div class="features-grid">
+            <div class="feature-card">
+                <h4>🌍 Multi-language Support</h4>
+                <p>Built-in internationalization with support for English, French, Arabic, and RTL languages.</p>
+            </div>
+            
+            <div class="feature-card">
+                <h4>🎨 Customizable Design</h4>
+                <p>Fully customizable widget appearance to match your brand colors and style.</p>
+            </div>
+            
+            <div class="feature-card">
+                <h4>📊 Analytics & Insights</h4>
+                <p>Comprehensive analytics to track conversations, user satisfaction, and popular questions.</p>
+            </div>
+            
+            <div class="feature-card">
+                <h4>🔒 Privacy & Security</h4>
+                <p>GDPR compliant with data protection, content filtering, and secure data handling.</p>
+            </div>
+            
+            <div class="feature-card">
+                <h4>🔄 Automation Flows</h4>
+                <p>Create automated workflows with our visual flow editor for complex interactions.</p>
+            </div>
+            
+            <div class="feature-card">
+                <h4>📱 Mobile Responsive</h4>
+                <p>Optimized for all devices with touch-friendly interface and responsive design.</p>
+            </div>
+        </div>
+        
+        <div class="screenshot-section">
+            <h3>See NoteTaker in Action</h3>
+            <div class="screenshots-grid">
+                <div class="screenshot">
+                    <div class="screenshot-placeholder">
+                        Widget Chat Interface
+                        <br><small>Clean, modern chat UI</small>
+                    </div>
+                </div>
+                
+                <div class="screenshot">
+                    <div class="screenshot-placeholder">
+                        Admin Dashboard
+                        <br><small>Comprehensive management panel</small>
+                    </div>
+                </div>
+                
+                <div class="screenshot">
+                    <div class="screenshot-placeholder">
+                        Flow Editor
+                        <br><small>Visual automation builder</small>
+                    </div>
+                </div>
+                
+                <div class="screenshot">
+                    <div class="screenshot-placeholder">
+                        Analytics Dashboard
+                        <br><small>Detailed insights & reports</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="cta-section">
+            <h3>Ready to Get Started?</h3>
+            <p>Deploy NoteTaker on your website in minutes. No technical expertise required!</p>
+            <div class="cta-buttons">
+                <a href="install.php" class="cta-button">Start Installation</a>
+                <a href="../INTEGRATION_GUIDE.md" class="cta-button secondary">View Documentation</a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Demo Widget Trigger -->
+    <button class="widget-demo-trigger" onclick="openWidget()">
+        💬 Try the Chatbot
+    </button>
+    
+    <!-- NoteTaker Widget Script -->
+    <script 
+        src="widget/loader.js" 
+        data-notetaker-site-id="localhost"
+        data-notetaker-theme="light"
+        data-notetaker-position="bottom-right"
+        data-notetaker-primary-color="#667eea">
+    </script>
+    
+    <script>
+        // Demo functionality
+        function triggerDemo(message) {
+            // This would trigger the widget with a pre-filled message
+            if (window.NoteTakerWidget && window.NoteTakerWidget.sendMessage) {
+                window.NoteTakerWidget.sendMessage(message);
+                window.NoteTakerWidget.open();
+            } else {
+                alert('Widget is loading... Please try again in a moment.');
+            }
+        }
+        
+        function openWidget() {
+            if (window.NoteTakerWidget && window.NoteTakerWidget.open) {
+                window.NoteTakerWidget.open();
+            } else {
+                alert('Widget is loading... Please try again in a moment.');
+            }
+        }
+        
+        // Add some demo interactions
+        document.addEventListener('DOMContentLoaded', function() {
+            // Simulate widget loading
+            setTimeout(function() {
+                console.log('NoteTaker Widget Demo Ready');
+            }, 1000);
+        });
+        
+        // Add smooth scrolling for any anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+</body>
+</html>
